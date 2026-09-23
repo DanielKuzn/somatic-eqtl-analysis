@@ -222,3 +222,10 @@ Columns: chromosome, start, end, number of patients, mutations, concentration sc
 | `<prefix>_loci_all.txt` | Per-locus results: gene, locus, effect size, p-value |
 | `<prefix>_loci_significant.txt` | Significant loci (somatic eQTLs) |
 | `r_debug_log.txt` | R log for troubleshooting |
+
+
+## References
+
+- Guo YA, Chang MM, Skanderup AJ. MutSpot: detection of non-coding mutation hotspots in cancer genomes. *npj Genomic Medicine*. 2020;5:26. doi:10.1038/s41525-020-0133-4
+- Zhang W, et al. A global transcriptional network connecting noncoding mutations to changes in tumor gene expression. *Nature Genetics*. 2018;50(4):613–620. doi:10.1038/s41588-018-0091-2
+
