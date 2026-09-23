@@ -64,3 +64,15 @@ Inside R, run:
 library(devtools)
 install_github("belowlab/r-peer")
 ```
+
+### Install HOMER and the hg19 genome
+
+HOMER annotates mutation clusters with the nearest genes and genomic features.
+
+```bash
+conda activate eqtl_env
+conda install -c bioconda homer
+perl $CONDA_PREFIX/share/homer/configureHomer.pl -install hg19
+```
+
+> Note: all input files must use hg19 (GRCh37) coordinates.
