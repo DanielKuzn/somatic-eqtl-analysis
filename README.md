@@ -143,6 +143,8 @@ python run_eqtl_pipeline.py \
   --out_prefix results/prefix \
   --peer_factors 20
 ```
+> The example uses 20 PEER factors, as in the original analysis of a large cohort. For smaller cohorts, use fewer factors.
+
 
 | Option | Description | Default |
 |---|---|---|
@@ -155,3 +157,68 @@ python run_eqtl_pipeline.py \
 | `--fdr_threshold` | FDR cutoff for significant results | 0.20 |
 
 > Tip: PEER factor estimation is slow. After the first run, `eQTL_input/peer_factors.csv` can be reused by commenting out the PEER step in `run_eqtl_pipeline.py`.
+
+## Input files
+
+All files are tab-separated. Patient IDs must be identical across all files.
+
+**Mutations** (`variants.tsv`, no header): chromosome, start, end, patient ID, reference base, alternative base.
+```
+chr1  1230447  1230448  DO46416  G  A
+```
+
+**MutSpot SNV input** (`*.maf`, one file per tumor type):
+```
+chr1  81080  81081  CA/CA/CA  C/C/C  DO45299
+```
+
+**Regulatory regions linked to genes** (`fiveUTR_coord.bed4`):the same regions with their target gene, used to assign hotspots to genes for the eQTL analysis.
+```
+chr10  100022775  100028007  connected_gene=ENSG00000138131
+```
+
+**Regions of interest for MutSpot** (`fiveUTR_coord.bed3`):5'UTR coordinates where MutSpot searches for hotspots.
+```
+chr1  69091  69092
+```
+
+**Gene annotation** (`*.gtf`): GENCODE annotation in hg19 (GRCh37) coordinates.
+
+**Expression matrix**: genes in rows, patients in columns.
+```
+gene_id          DO221124  DO221127
+ENSG00000000005  0.4       0.0
+```
+
+**CNA matrix**: copy number change per gene and patient (0 = normal, positive = amplification, negative = deletion).
+```
+GeneID           DO1000  DO1001
+ENSG00000000005  2       0
+```
+
+**Covariates**: one row per patient (sex, tumor purity, tumor type as binary columns).
+```
+icgc_donor_id  donor_sex  purity  Biliary-AdenoCA  ...
+DO9788         0          0.69    0                ...
+```
+
+
+## Output files
+
+**MutSpot** (`*_annotated.tsv`): hotspot coordinates, p-value, background mutation probability, number of mutated patients (`k`), FDR, and overlap with promoter, 3'UTR and 5'UTR.
+
+**Converted hotspots** (`MutSpot_hotspots.tsv`, eQTL input):
+```
+chr10  102851150  102851176  2  DO220886:chr10:102851159:C>T,DO220906:chr10:102851165:C>T  0.5  ENSG00000236311|UTR
+```
+Columns: chromosome, start, end, number of patients, mutations, concentration score, target gene.
+
+**Somatic eQTL analysis:**
+
+| File | Content |
+|---|---|
+| `<prefix>_all.txt` | All tested genes: gene, p-value, selected loci, q-value |
+| `<prefix>_significant.txt` | Genes passing the FDR threshold |
+| `<prefix>_loci_all.txt` | Per-locus results: gene, locus, effect size, p-value |
+| `<prefix>_loci_significant.txt` | Significant loci (somatic eQTLs) |
+| `r_debug_log.txt` | R log for troubleshooting |
