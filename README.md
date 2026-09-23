@@ -76,3 +76,82 @@ perl $CONDA_PREFIX/share/homer/configureHomer.pl -install hg19
 ```
 
 > Note: all input files must use hg19 (GRCh37) coordinates.
+
+
+## Usage
+
+The pipeline runs in three steps. Each step uses its own conda environment; results are passed between steps as files.
+
+### Step 1: Detect mutation hotspots with MutSpot
+
+```bash
+conda activate mutspot_env
+Rscript run_mutspot.R
+```
+
+MutSpot is run separately for each tumor type. Input paths are currently set inside `run_mutspot.R` and must be edited before running.
+
+### Step 2: Convert MutSpot output into eQTL input
+
+Significant hotspots are restricted to 5'UTR regions, linked to target genes, and annotated with the patients carrying mutations in each hotspot.
+
+```bash
+conda activate eqtl_env
+
+cat allMutSpotHotspots_significantFDR.tsv | sed 1d | cut -f1,2,4-6 \
+  | awk '{print $3"\t"$4"\t"$5"\t"$1"_"$2}' | sort -k1,1 -k2,2n \
+  | bedtools intersect -wao -a - -b fiveUTR_coord_addedUTR.bed4 \
+  | sed 's/=/\t/g' | awk '{print $1"\t"$2"\t"$3"\t"$9"_"$4}' > MutSpot_hotspots_5UTR.tsv
+
+cat MutSpot_hotspots_5UTR.tsv | bedtools intersect -wo -a - -b variants.tsv \
+  | awk '{print $1"\t"$2"\t"$3"\t"$4"\t"$6"\t"$8"\t"$8":"$1":"$6":"$9">"$10}' \
+  | bedtools groupby -i - -g 1,2,3,4 -c 5,6,7 -o freqdesc,count_distinct,collapse \
+  | awk -F'\t' 'BEGIN{OFS="\t"} {sub(/,.*/, "", $5); sub(/.*:/, "", $5); print $1, $2, $3, $6, $7, sprintf("%.1f", $5/$6), $4}' \
+  | awk -F'\t' 'BEGIN{OFS="\t"} {gsub(",", ".", $6); print}' \
+  | cut -d"_" -f1 | sort -u | awk '{print $0"|UTR"}' | grep 'ENSG' > MutSpot_hotspots.tsv
+```
+
+### Alternative to Steps 1–2: simple clustering
+
+Instead of MutSpot, mutation clusters can be detected by simple distance-based clustering and annotated with HOMER:
+
+```bash
+conda activate eqtl_env
+python annotate_noncoding_mut.py -i variants.tsv -g annotation.gtf -e fiveUTR_coord.bed4 -o results/prefix
+```
+
+| Option | Description | Default |
+|---|---|---|
+| `-i`, `--input` | Mutation file (no header) | required |
+| `-g`, `--gtf` | Reference GTF annotation | required |
+| `-o`, `--out_prefix` | Output file prefix | required |
+| `-e`, `--enhancer` | BED file with regulatory regions linked to genes | none |
+| `--genome` | Genome version for HOMER | hg19 |
+| `--merge_dist` | Max distance (bp) to merge mutations into a cluster | 50 |
+| `--min_patients` | Min number of patients per cluster | 5 |
+| `--min_concentration` | Min concentration score | 0.35 |
+
+### Step 3: Somatic eQTL analysis
+
+```bash
+conda activate eqtl_env
+python run_eqtl_pipeline.py \
+  --mutations MutSpot_hotspots.tsv \
+  --expression expression.tsv \
+  --cna cna_matrix.tsv \
+  --covariates covariates.tsv \
+  --out_prefix results/prefix \
+  --peer_factors 20
+```
+
+| Option | Description | Default |
+|---|---|---|
+| `--mutations` | Hotspot file from Step 2 | required |
+| `--expression` | Gene expression matrix | required |
+| `--cna` | Copy number matrix (gene x patient). 0 = no change, positive = amplification, negative = deletion | required |
+| `--covariates` | Patient covariates | required |
+| `--out_prefix` | Output file prefix | required |
+| `--peer_factors` | Number of PEER hidden factors | 10 |
+| `--fdr_threshold` | FDR cutoff for significant results | 0.20 |
+
+> Tip: PEER factor estimation is slow. After the first run, `eQTL_input/peer_factors.csv` can be reused by commenting out the PEER step in `run_eqtl_pipeline.py`.
