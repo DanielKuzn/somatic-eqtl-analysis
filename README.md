@@ -7,7 +7,7 @@ This pipeline integrates two tools: MutSpot, which detects noncoding mutation ho
 
 
 
-This pipeline aims to identify noncoding driver mutations that cause cancer in order to find new therapeutic targets.
+This pipeline aims to identify candidate noncoding driver mutations in cancer, which may point to find new therapeutic targets.
 
 
 
@@ -45,6 +45,22 @@ library(devtools)
 install_github("skandlab/MutSpot", subdir="MutSpot_Rpackage")
 ```
 
-> Note: MutSpot requires R 3.2.0 - 3.6.0. This is handled automatically by the conda environment.
+> Note: MutSpot was tested by its authors on R 3.2.0–3.6.0. The environment above installs R 3.6.3, which works with MutSpot.
 
 
+### Install PEER
+
+PEER estimates hidden technical factors (batch effects) in gene expression data.
+It is installed inside R in the eQTL environment
+
+```bash
+conda activate eqtl_env
+conda install -c conda-forge r-devtools
+R
+```
+
+Inside R, run:
+```r
+library(devtools)
+install_github("belowlab/r-peer")
+```
