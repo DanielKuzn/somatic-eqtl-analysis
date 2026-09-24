@@ -91,6 +91,8 @@ Rscript run_mutspot.R
 
 MutSpot is run separately for each tumor type. Input paths are currently set inside `run_mutspot.R` and must be edited before running.
 
+Results from all tumor types are then combined into one file and filtered to hotspots passing the FDR threshold (`allMutSpotHotspots_significantFDR.tsv`).
+
 ### Step 2: Convert MutSpot output into eQTL input
 
 Significant hotspots are restricted to 5'UTR regions, linked to target genes, and annotated with the patients carrying mutations in each hotspot.
@@ -167,7 +169,7 @@ All files are tab-separated. Patient IDs must be identical across all files.
 chr1  1230447  1230448  DO46416  G  A
 ```
 
-**MutSpot SNV input** (`*.maf`, one file per tumor type):
+**MutSpot SNV input** (`*.maf`, SNVs and indels in separate files, one file per tumor type):
 ```
 chr1  81080  81081  CA/CA/CA  C/C/C  DO45299
 ```
