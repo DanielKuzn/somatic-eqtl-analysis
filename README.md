@@ -102,7 +102,7 @@ conda activate eqtl_env
 
 cat allMutSpotHotspots_significantFDR.tsv | sed 1d | cut -f1,2,4-6 \
   | awk '{print $3"\t"$4"\t"$5"\t"$1"_"$2}' | sort -k1,1 -k2,2n \
-  | bedtools intersect -wao -a - -b fiveUTR_coord_addedUTR.bed4 \
+  | bedtools intersect -wao -a - -b fiveUTR_coord.bed4 \
   | sed 's/=/\t/g' | awk '{print $1"\t"$2"\t"$3"\t"$9"_"$4}' > MutSpot_hotspots_5UTR.tsv
 
 cat MutSpot_hotspots_5UTR.tsv | bedtools intersect -wo -a - -b variants.tsv \
