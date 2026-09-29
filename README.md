@@ -91,6 +91,8 @@ Rscript run_mutspot.R
 
 MutSpot is run separately for each tumor type. Input paths are currently set inside `run_mutspot.R` and must be edited before running.
 
+Results from all tumor types are then combined into one file and filtered to hotspots passing the FDR threshold (`allMutSpotHotspots_significantFDR.tsv`).
+
 ### Step 2: Convert MutSpot output into eQTL input
 
 Significant hotspots are restricted to 5'UTR regions, linked to target genes, and annotated with the patients carrying mutations in each hotspot.
@@ -100,7 +102,7 @@ conda activate eqtl_env
 
 cat allMutSpotHotspots_significantFDR.tsv | sed 1d | cut -f1,2,4-6 \
   | awk '{print $3"\t"$4"\t"$5"\t"$1"_"$2}' | sort -k1,1 -k2,2n \
-  | bedtools intersect -wao -a - -b fiveUTR_coord_addedUTR.bed4 \
+  | bedtools intersect -wao -a - -b fiveUTR_coord.bed4 \
   | sed 's/=/\t/g' | awk '{print $1"\t"$2"\t"$3"\t"$9"_"$4}' > MutSpot_hotspots_5UTR.tsv
 
 cat MutSpot_hotspots_5UTR.tsv | bedtools intersect -wo -a - -b variants.tsv \
@@ -167,7 +169,7 @@ All files are tab-separated. Patient IDs must be identical across all files.
 chr1  1230447  1230448  DO46416  G  A
 ```
 
-**MutSpot SNV input** (`*.maf`, one file per tumor type):
+**MutSpot SNV input** (`*.maf`, SNVs and indels in separate files, one file per tumor type):
 ```
 chr1  81080  81081  CA/CA/CA  C/C/C  DO45299
 ```
