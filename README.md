@@ -86,10 +86,41 @@ The pipeline runs in three steps. Each step uses its own conda environment; resu
 
 ```bash
 conda activate mutspot_env
-Rscript run_mutspot.R
+Rscript run_mutspot.R \
+  --snv snv.maf \
+  --indel indel.maf \
+  --features genomic_features_genome.txt \
+  --region fiveUTR_coord.bed3 \
+  --outdir mutspot_results \
+  --cores 4
 ```
 
-MutSpot is run separately for each tumor type. Input paths are currently set inside `run_mutspot.R` and must be edited before running.
+To run MutSpot for several tumor types at once, list them in a file (one per line) and use `{tumor}` as a placeholder in file names:
+
+```bash
+Rscript run_mutspot.R \
+  --snv "data/snv_{tumor}.maf" \
+  --indel "data/indel_{tumor}.maf" \
+  --features genomic_features_genome.txt \
+  --region fiveUTR_coord.bed3 \
+  --tumors tumor_types.txt \
+  --outdir mutspot_results \
+  --cores 4
+```
+
+Results for each tumor type are saved in a separate subfolder of `--outdir`.
+
+| Option | Description | Default |
+|---|---|---|
+| `--snv` | SNV mutation file (.maf) | required |
+| `--features` | Genomic features file for the background model | required |
+| `--indel` | Indel mutation file (.maf) | none |
+| `--region` | BED file with regions of interest | whole genome |
+| `--snv_features` | Sample features for SNVs (e.g. tumor subtypes) | none |
+| `--indel_features` | Sample features for indels | none |
+| `--tumors` | File with tumor types, one per line | none (single run) |
+| `--outdir` | Output directory | current directory |
+| `--cores` | Number of CPU cores | 1 |
 
 Results from all tumor types are then combined into one file and filtered to hotspots passing the FDR threshold (`allMutSpotHotspots_significantFDR.tsv`).
 
