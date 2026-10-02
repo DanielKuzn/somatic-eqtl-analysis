@@ -1,0 +1,10 @@
+name: mutspot_env
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=3.6
+  - r-devtools
+  - r-pscl
+  - r-ggplot2
+  - bioconductor-bsgenome.hsapiens.ucsc.hg19
