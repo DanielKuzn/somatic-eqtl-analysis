@@ -8,3 +8,4 @@ dependencies:
   - r-pscl
   - r-ggplot2
   - bioconductor-bsgenome.hsapiens.ucsc.hg19
+  - r-optparse
