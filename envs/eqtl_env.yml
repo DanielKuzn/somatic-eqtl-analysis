@@ -1,0 +1,23 @@
+name: eqtl_env
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - pandas
+  - matplotlib
+  - scipy
+  - scikit-learn
+  - networkx
+  - seaborn
+  - wget
+  - perl
+  - bedtools
+  - samtools
+  - homer
+  - snpeff
+  - r-essentials
+  - r-devtools
+  - r-glmnet
+  - bioconductor-deseq2
+  - bioconductor-edger
+  - bioconductor-qvalue

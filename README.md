@@ -18,16 +18,18 @@ This pipeline aims to identify candidate noncoding driver mutations in cancer, w
 - Linux or WSL2 (for Windows users)
 - [Miniconda](https://docs.conda.io/en/latest/miniconda.html) or Anaconda
 
-### Create environments 
+### Create environments
+
+Environment files are provided in the `envs/` folder. 
 
 **MutSpot environment** (requires R 3.6) :
 ```bash
-conda create -n mutspot_env -c conda-forge -c bioconda r-base=3.6 r-devtools bioconductor-bsgenome.hsapiens.ucsc.hg19 conda-forge::r-pscl conda-forge::r-ggplot2
+conda env create -f envs/mutspot_env.yml
 ```
 
-**eQTL environment:**
+**eQTL environment** (includes HOMER)
 ```bash
-conda create -n eqtl_env -c conda-forge -c bioconda pandas matplotlib scipy scikit-learn networkx seaborn bioconda::bedtools wget samtools r-essentials bioconductor-deseq2 bioconductor-edger conda-forge::r-glmnet bioconda::bioconductor-qvalue bioconda::snpeff
+conda env create -f envs/mutspot_env.yml
 ```
 
 ### Install MutSpot
@@ -55,7 +57,6 @@ It is installed inside R in the eQTL environment
 
 ```bash
 conda activate eqtl_env
-conda install -c conda-forge r-devtools
 R
 ```
 
@@ -65,13 +66,12 @@ library(devtools)
 install_github("belowlab/r-peer")
 ```
 
-### Install HOMER and the hg19 genome
+### Install the hg19 genome for HOMER
 
 HOMER annotates mutation clusters with the nearest genes and genomic features.
 
 ```bash
 conda activate eqtl_env
-conda install -c bioconda homer
 perl $CONDA_PREFIX/share/homer/configureHomer.pl -install hg19
 ```
 
